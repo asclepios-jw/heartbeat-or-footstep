@@ -92,12 +92,12 @@ function summary() {
   });
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="활동별 평균 절대 오차. 값은 아래 표에 있습니다.">${o}</svg>`;
 }
-const f1 = v => v.toFixed(1), ci = v => `${f1(v.mean)} (${f1(v.lo)}~${f1(v.hi)})`, sg = v => (+v.toFixed(1) > 0 ? '+' : +v.toFixed(1) < 0 ? '−' : '') + Math.abs(v).toFixed(1), sci = v => `${sg(v.mean)} (${sg(v.lo)}~${sg(v.hi)})`;
+const f1 = v => v.toFixed(1), ci = v => `${f1(v.mean)} (${f1(v.lo)}~${f1(v.hi)})`, sg = v => (+v.toFixed(1) > 0 ? '+' : +v.toFixed(1) < 0 ? '−' : '') + Math.abs(v).toFixed(1), sci = v => `${sg(v.mean)} (${sg(v.lo)} ~ ${sg(v.hi)})`;
 const table = (cap, head, rows) => `<div class="scroll" tabindex="0" role="region" aria-label="${cap}"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, i) => i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function words() {
   const u = U.mae, d = U.drag, [c1, c2, c3, c4] = U.compare, act = U.activity, get = n => act.find(a => a.name === n), P = U.subjects, up = (v, ref) => v > ref ? `<span class="up">${f1(v)} ↑</span>` : f1(v);
   const worse = P.filter((_, i) => u.sub_track.per_subject[i] > u.track.per_subject[i]), all = P.filter((_, i) => u.sub_track.per_subject[i] > u.base.per_subject[i]);
-  const st = get('계단'), cy = get('자전거'), si = get('앉기'), n = a => a.diff['sub_track-base'].worse.length, p = v => v < .001 ? '0.001 미만' : v.toFixed(3);
+  const st = get('계단'), cy = get('자전거'), so = get('테이블 축구'), si = get('앉기'), n = a => a.diff['sub_track-base'].worse.length, p = v => v < .001 ? '0.001 미만' : v.toFixed(3);
   $('#text').innerHTML = `
 <h2>평균 오차는 ${f1(u.base.mean)}에서 ${f1(u.sub_track.mean)}로 줄었습니다</h2>
 <p>${U.people}명의 창 ${U.windows.toLocaleString('ko')}개에서 잰 평균 절대 오차(bpm)입니다. 앞뒤 값이 이어지게만 해도 ${f1(u.track.mean)}까지 줄고, 가속도를 함께 쓰면 거기서 ${f1(-c3.mean)} 더 줄었습니다. 가속도의 몫만 따로 본 이 차이의 95% 구간은 ${f1(-c3.hi)}~${f1(-c3.lo)}입니다.</p>
@@ -110,7 +110,7 @@ function words() {
 <p>움직임에 뚜렷한 박자가 있고 심박과 겹치지 않는 창에서 센 비율입니다. 다만 그 값이 모두 움직임 때문이라고 할 수는 없습니다. 움직임 기록의 순서를 돌려 짝을 어긋나게 해도 ${f1(d.base.chance.mean)}%가 같은 조건에 걸렸고, 실제로는 그보다 ${f1(d.base.excess.mean)}%포인트(${f1(d.base.excess.lo)}~${f1(d.base.excess.hi)}) 많았습니다. 걸음 박자는 몇 분씩 일정해서 순서를 돌려도 진짜 끌려감이 일부 남으므로, 이 차이는 적게 잡은 값입니다.</p>
 <p>보정 전에 끌려갔던 창 가운데 ${f1(U.fate.sub_track.correct.mean)}%는 정답에서 10bpm 안으로 돌아왔습니다. ${f1(U.fate.sub_track.still.mean)}%는 여전히 끌려가 있었고, ${f1(U.fate.sub_track.other_wrong.mean)}%는 다른 틀린 값으로 옮겨 갔습니다. 연속성만 썼을 때 끌려감은 ${f1(d.track.rate.mean)}%로 거의 그대로였습니다.</p>
 <h2>나아지지 않은 곳</h2>
-<p>계단에서는 보정한 뒤에도 평균 ${f1(st.sub_track.mean)}bpm이 틀렸고, ${st.base.n}명 중 ${n(st)}명은 보정 전보다 나빠졌습니다. 연속성만 쓰면 오히려 ${f1(st.track.mean)}로 커졌습니다. 자전거에서도 ${cy.base.n}명 중 ${n(cy)}명이 나빠졌습니다. 앉아 있을 때는 줄일 오차가 거의 없어 ${f1(si.base.mean)}에서 ${f1(si.sub_track.mean)}로 비슷합니다.</p>
+<p>계단에서는 보정한 뒤에도 평균 ${f1(st.sub_track.mean)}bpm이 틀렸고, ${st.base.n}명 중 ${n(st)}명은 보정 전보다 나빠졌습니다. 연속성만 쓰면 오히려 ${f1(st.track.mean)}로 커졌습니다. 자전거에서도 ${cy.base.n}명 중 ${n(cy)}명이 나빠졌습니다. 테이블 축구에서는 오차는 줄었지만 끌려감이 ${f1(so.drag.base.mean)}%에서 ${f1(so.drag.sub_track.mean)}%로 늘었습니다. 앉아 있을 때는 줄일 오차가 거의 없어 ${f1(si.base.mean)}에서 ${f1(si.sub_track.mean)}로 비슷합니다.</p>
 <p>사람별 전체 평균은 ${all.length ? all.join(', ') + '를 빼고 모두' : U.people + '명 모두'} 보정 전보다 줄었습니다. 그러나 ${worse.join(', ')}은 가속도를 쓰지 않고 연속성만 썼을 때가 더 나았습니다. 맞던 창이 보정 뒤 틀리게 된 경우도 전체 창의 ${f1(BROKEN)}%입니다.</p>
 <h2>어떻게 쟀나요</h2>
 <p>8초 길이의 창을 2초씩 옮기며 심박을 하나씩 추정했습니다. 정답은 자료에 들어 있는, 심전도로 구한 심박입니다. 창, 방법, 끌려감의 정의, 비교할 것을 결과를 보기 전에 정해 두었습니다.</p>
