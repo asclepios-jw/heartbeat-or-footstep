@@ -1,0 +1,45 @@
+{
+ "which_beat": {
+  "base": {
+   "all": {
+    "half": 34.0,
+    "same": 53.3,
+    "double": 12.7
+   },
+   "walking": {
+    "half": 47.2,
+    "same": 46.5,
+    "double": 6.3
+   }
+  },
+  "track": {
+   "all": {
+    "half": 42.3,
+    "same": 46.1,
+    "double": 11.6
+   },
+   "walking": {
+    "half": 46.0,
+    "same": 44.7,
+    "double": 9.3
+   }
+  },
+  "sub_track": {
+   "all": {
+    "half": 38.4,
+    "same": 21.3,
+    "double": 40.2
+   },
+   "walking": {
+    "half": 18.1,
+    "same": 31.8,
+    "double": 50.2
+   }
+  }
+ },
+ "sub_track_minus_track": {
+  "median": -2.75,
+  "without_S5": -3.77,
+  "S5": -27.55
+ }
+}

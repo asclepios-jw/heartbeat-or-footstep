@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>심박인가, 발걸음인가</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Body;font-weight:400;src:url(fonts/Body-Regular.woff2) format('woff2')}
+@font-face{font-family:Body;font-weight:500;src:url(fonts/Body-Medium.woff2) format('woff2')}
+@font-face{font-family:Body;font-weight:700;src:url(fonts/Body-Bold.woff2) format('woff2')}
+:root{color-scheme:light;--bg:#e6eee5;--ink:#14251c;--soft:#46584d;--line:#b3c2b4;--pulse:#0f6b46;--move:#96590a;--est:#2457d6;--drag:#d3321f;--plot:#fbfdf9}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Body,system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 72px}
+h1{font-size:clamp(32px,5.4vw,56px);line-height:1.12;letter-spacing:-.035em;margin:0 0 10px;font-weight:700}
+h2{font-size:26px;line-height:1.3;letter-spacing:-.02em;margin:64px 0 10px;font-weight:700}
+h3{font-size:18px;margin:30px 0 4px;font-weight:700}
+p{margin:0 0 12px;max-width:44em}
+.lead{color:var(--soft);margin-bottom:22px}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--est);outline-offset:2px}
+#pick{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+#pick button{background:none;border:0;border-bottom:3px solid transparent;padding:6px 11px;color:var(--soft);margin-bottom:-1px}
+#pick button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--pulse)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:10px}
+#how{display:flex;background:#d2ddd2;border-radius:8px;padding:3px}
+#how button{border:0;background:none;padding:6px 15px;border-radius:6px;min-height:44px}
+#how button[aria-pressed=true]{background:var(--ink);color:#fff}
+#score{font-size:17px;margin:0}
+#score b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+#plot{position:relative}
+canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair;border-radius:4px}
+#read{min-height:3.3em;margin:8px 0 0;max-width:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;padding:0;margin:10px 0 0;font-size:16px;color:var(--soft)}
+.key svg{vertical-align:-3px;margin-right:6px}
+#why{color:var(--soft);margin-top:12px;font-size:16px}
+#sum svg{display:block;width:100%;height:auto;overflow:visible}
+#sum text{font:400 16px Body,system-ui,sans-serif;fill:var(--ink)}
+#sum .t{fill:var(--soft)}
+.scroll{overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:right;padding:6px 14px 6px 0;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--soft);vertical-align:bottom}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:4px;width:fit-content}
+a{color:inherit}
+.up{font-weight:700}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:16px;color:var(--soft)}
+@media(max-width:560px){main{padding:20px 16px 56px}#pick button{padding:6px 9px}#how{width:100%}#how button{flex:1;padding:6px 4px}h2{margin-top:48px}}
+</style>
+</head>
+<body>
+<main>
+<h1>심박인가, 발걸음인가</h1>
+<p class="lead">손목 시계는 초록빛으로 맥박을 재는데, 팔이 흔들리면 그 박자가 맥박처럼 섞여 들어갑니다. 위 그림에서 추정 심박이 아래 그림의 움직임 박자로 끌려간 순간을 붉게 표시했습니다.</p>
+<div id="pick" role="group" aria-label="보여 줄 구간"></div>
+<div class="bar"><div id="how" role="group" aria-label="심박 추정 방법"></div><p id="score" aria-live="polite"></p></div>
+<div id="plot"><canvas id="map" tabindex="0" role="img"></canvas></div>
+<p id="read"></p>
+<ul class="key">
+<li><svg width="26" height="14"><path d="M1 7H25" stroke="#fff" stroke-width="6"/><path d="M1 7H25" stroke="#14251c" stroke-width="2.5"/></svg>심전도로 잰 심박(정답)</li>
+<li><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#2457d6"/></svg>손목 맥파로 추정한 심박</li>
+<li><svg width="14" height="14"><path d="M7 1L13 7L7 13L1 7Z" fill="#d3321f"/></svg>움직임 박자로 끌려간 추정</li>
+<li><svg width="22" height="12"><rect width="22" height="12" fill="#8b998e"/></svg>두 박자가 겹쳐 판정하지 않은 때</li>
+</ul>
+<p id="why"></p>
+<div id="text"></div>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
