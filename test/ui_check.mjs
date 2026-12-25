@@ -19,22 +19,27 @@ ok('글꼴 세 개', await js("document.fonts.ready.then(()=>[...document.fonts]
 ok('걷기로 열린다', await js("document.querySelector('#pick [aria-pressed=true]').textContent") === '걷기');
 ok('구간 열 개, 방법 세 개', await js("document.querySelectorAll('#pick button').length*10+document.querySelectorAll('#how button').length") === 103);
 await shot('w1280_첫화면');
-for (const [k, n] of [['base', '보정 전'], ['track', '연속성만'], ['sub_track', '연속성+가속도']]) {
+for (const [k, n] of [['base', '보정 전'], ['track', '연속성만'], ['rep', '연속성+가속도']]) {
   await press('#how', n);
   ok(`${n}: 화면의 오차와 끌려간 수가 자료에서 다시 센 값과 같다`, await js(`(()=>{const q=DATA.segments[seg],m=q.est.${k}.reduce((a,v,i)=>a+Math.abs(v-q.ref[i]),0)/q.n,d=q.est.${k}.filter((v,i)=>q.state[i]===2&&Math.abs(v-q.ref[i])>10&&[.5,1,2].some(z=>{const b=z*q.move[i];return b>=40&&b<=200&&Math.abs(v-b)<=5})).length,t=document.querySelector('#score').textContent;const [a,b]=t.match(/[\\d.]+/g).map(Number);return Math.abs(a-m)<.11&&Math.abs(b-d)<=1})()`), await text('#score'));
   await shot(`걷기_${k}`);
 }
 const px = (x, y) => js(`[...document.querySelector('#map').getContext('2d').getImageData(${x},${y},1,1).data].join()`);
 await press('#how', '보정 전'); const r = await js("(()=>{const b=document.querySelector('#map').getBoundingClientRect();return [b.x,b.y]})()");
-await c('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r[0] + 600, y: r[1] + 100 }); await sleep(80); ok('짚으면 값을 읽는다', /정답 \d+, 추정 \d+/.test(await text('#read')), await text('#read'));
-await js("document.querySelector('#map').focus()"); const b4 = await text('#read'); await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight' }); ok('화살표로 옮긴다', b4 !== await text('#read'));
-for (const n of await js("DATA.segments.map(s=>s.name)")) { await press('#pick', n); ok(`구간 ${n}`, (await text('#why')).includes('참가자 S') && await px(300, 150) !== '0,0,0,0', await text('#score')); await shot('구간_' + n); if (n === '자전거') { await press('#how', '연속성+가속도'); await shot('자전거_보정후'); await press('#how', '보정 전'); } }
+await c('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r[0] + 600, y: r[1] + 100 }); await sleep(80); ok('짚으면 그 8초를 보여 준다', await js("cur===Math.floor((600-box.L)/box.cw)&&document.querySelector('#oneh').textContent.startsWith(clock(cur*2))"), await text('#read'));
+ok('방법별 답과 정답이 자료와 같다', await js("JSON.stringify([...document.querySelectorAll('#ans b')].map(b=>+b.textContent))===JSON.stringify([DATA.segments[seg].ref[cur],...HOW.map(h=>DATA.segments[seg].est[h[0]][cur])].map(Math.round))"), await text('#ans'));
+await js("document.querySelector('#next').click()"); ok('다음 끌려간 순간으로 간다', await js("DATA.segments[seg].drag[how][cur]===1") && /끌려갔습니다/.test(await text('#read')), await text('#read')); await js("document.querySelector('#one').scrollIntoView()"); await shot('한창'); await js('scrollTo(0,0)');
+await js("document.querySelector('#map').focus()"); const b4 = await text('#oneh'); await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight' }); ok('화살표로 옮긴다', b4 !== await text('#oneh'));
+for (const n of await js("DATA.segments.map(s=>s.name)")) { await press('#pick', n); ok(`구간 ${n}`, (await text('#why')).includes('참가자 S') && await px(300, 150) !== '0,0,0,0', await text('#score')); await shot('구간_' + n); await js("document.querySelector('#one').scrollIntoView()"); await shot('창_' + n); await js('scrollTo(0,0)'); if (n === '자전거') { await press('#how', '연속성+가속도'); await shot('자전거_보정후'); await press('#how', '보정 전'); } }
 await press('#pick', '걷기');
+ok('보류는 보정 전에는 안 보인다', await js("document.querySelector('#hold').hidden")); await press('#how', '연속성+가속도'); await press('#hold', '20%');
+ok('보류한 뒤의 숫자가 다시 센 값과 같다', await js("(()=>{const s=DATA.segments[seg],i=s.level.map((v,i)=>i).filter(i=>s.level[i]>=2),m=i.reduce((a,j)=>a+Math.abs(s.est.rep[j]-s.ref[j]),0)/i.length,[a,,c]=document.querySelector('#score').textContent.match(/[\\d.]+/g).map(Number);return Math.abs(a-m)<.06&&c===s.n-i.length})()"), await text('#score')); await js("document.activeElement.blur()"); await shot('보류20'); await js("document.querySelector('#curve').scrollIntoView()"); await shot('곡선'); await js('scrollTo(0,0)');
+let all = 0; for (const n of await js("DATA.segments.map(s=>s.name)")) { await press('#pick', n); await press('#hold', '50%'); if (/NaN|undefined/.test(await text('#score'))) all++; } ok('50%를 보류해도 빈 값이 없다', !all); await press('#hold', '안 함'); await press('#how', '보정 전'); await press('#pick', '걷기');
 ok('요약 그래프의 줄 수', await js("document.querySelectorAll('#sum svg g').length") === 30); ok('빈 값이나 NaN이 글에 없다', !/NaN|undefined|null/.test(await js("document.body.innerText")));
 await js("document.querySelectorAll('details').forEach(d=>d.open=true)");
 for (const w of [360, 720, 1280]) {
   await size(w, 900); await sleep(300); ok(`${w}px 가로 넘침 없음`, await js('document.documentElement.scrollWidth<=innerWidth'));
-  ok(`${w}px 누르는 곳 44px 이상`, await js("[...document.querySelectorAll('button,summary')].every(b=>b.getBoundingClientRect().height>=44)")); await js('scrollTo(0,0)'); await shot(`w${w}`, true);
+  ok(`${w}px 누르는 곳 44px 이상`, await js("[...document.querySelectorAll('button,summary')].filter(b=>b.offsetParent).every(b=>b.getBoundingClientRect().height>=44)")); await js('scrollTo(0,0)'); await shot(`w${w}`, true);
 }
 ok('빠진 글자 없음', await js(`(()=>{const g=document.createElement('canvas').getContext('2d'),t=new Set(document.body.innerText.replace(/\\s/g,''));return [...t].filter(x=>!document.fonts.check('16px Body',x)).join('')})()`) === '');
 ok('인터넷에 묻지 않는다', asked.every(u => /^(file|data|blob|about):/.test(u))); ok('오류 없음', !errors.length, errors.join('\n'));

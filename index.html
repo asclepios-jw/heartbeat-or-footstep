@@ -29,9 +29,16 @@ button{font:inherit;color:inherit;min-height:44px;cursor:pointer;touch-action:ma
 #how button[aria-pressed=true]{background:var(--ink);color:#fff}
 #score{font-size:17px;margin:0}
 #score b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+#hold{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin-bottom:6px}#hold[hidden]{display:none}#hold span{margin-right:8px}
+#hold button{background:none;border:0;min-width:48px;padding:6px 8px;color:var(--soft);border-bottom:3px solid transparent}#hold button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--est)}
+#curve{margin-bottom:14px}#curve svg{display:block;width:100%;max-width:640px;height:auto;overflow:visible}#curve text{font:400 15px Body,system-ui,sans-serif;fill:var(--ink)}
 #plot{position:relative}
 canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair;border-radius:4px}
-#read{min-height:3.3em;margin:8px 0 0;max-width:none}
+#one{margin-top:40px}#one h2{margin:0}
+#next{background:none;border:2px solid var(--ink);border-radius:8px;padding:6px 14px;font-weight:500}#next:disabled{border-color:var(--line);color:var(--soft);cursor:default}
+#spec svg{display:block;width:100%;height:auto}#spec text{font:400 15px Body,system-ui,sans-serif;fill:var(--soft)}
+#ans{display:flex;flex-wrap:wrap;gap:4px 28px;list-style:none;margin:12px 0 0;padding:0}#ans b{font-size:22px;margin-left:4px}#ans .off{color:var(--drag)}
+#read{min-height:3.3em;margin:8px 0 0}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;padding:0;margin:10px 0 0;font-size:16px;color:var(--soft)}
 .key svg{vertical-align:-3px;margin-right:6px}
 #why{color:var(--soft);margin-top:12px;font-size:16px}
@@ -56,14 +63,21 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-si
 <p class="lead">손목 시계는 초록빛으로 맥박을 재는데, 팔이 흔들리면 그 박자가 맥박처럼 섞여 들어갑니다. 위 그림에서 추정 심박이 아래 그림의 움직임 박자로 끌려간 순간을 붉게 표시했습니다.</p>
 <div id="pick" role="group" aria-label="보여 줄 구간"></div>
 <div class="bar"><div id="how" role="group" aria-label="심박 추정 방법"></div><p id="score" aria-live="polite"></p></div>
+<div id="hold" role="group" aria-label="믿기 어려운 답을 보류하는 비율" hidden></div>
 <div id="plot"><canvas id="map" tabindex="0" role="img"></canvas></div>
-<p id="read"></p>
 <ul class="key">
 <li><svg width="26" height="14"><path d="M1 7H25" stroke="#fff" stroke-width="6"/><path d="M1 7H25" stroke="#14251c" stroke-width="2.5"/></svg>심전도로 잰 심박(정답)</li>
 <li><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#2457d6"/></svg>손목 맥파로 추정한 심박</li>
 <li><svg width="14" height="14"><path d="M7 1L13 7L7 13L1 7Z" fill="#d3321f"/></svg>움직임 박자로 끌려간 추정</li>
+<li id="kheld" hidden><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="none" stroke="#46584d" stroke-width="1.5"/></svg>보류한 답</li>
 <li><svg width="22" height="12"><rect width="22" height="12" fill="#8b998e"/></svg>두 박자가 겹쳐 판정하지 않은 때</li>
 </ul>
+<section id="one" aria-labelledby="oneh">
+<div class="bar"><h2 id="oneh"></h2><button id="next"></button></div>
+<div id="spec"></div>
+<ul id="ans"></ul>
+<p id="read" aria-live="polite"></p>
+</section>
 <p id="why"></p>
 <div id="text"></div>
 </main>
