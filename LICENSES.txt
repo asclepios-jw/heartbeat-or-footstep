@@ -10,7 +10,16 @@
    "scientific, non-commercial purposes"로 쓰고 출처를 밝히라고 적혀 있다. 이 작업은 비상업 학습용이며 출처를 밝혀 두 조건을 모두 지킨다.
    이 자료를 상업적으로 쓰려면 제작진에게 확인하는 것이 좋다.
 
-2. 글꼴 (SIL Open Font License 1.1, 전문은 아래에 있다)
+2. 다른 자료로 잰 값 (results/v7, results/v8, data.js의 요약 숫자)
+   Wrist PPG During Exercise 1.0.0. Delaram Jarchi, Alexander J. Casson (2017). PhysioNet.
+   https://doi.org/10.13026/C2PQ1X
+   Open Data Commons Attribution License v1.0 (ODC-By). https://opendatacommons.org/licenses/by/1-0/
+   Contains information from Wrist PPG During Exercise, which is made available under the ODC Attribution License.
+   담은 것: 이 자료에서 계산한 오차와 비율뿐이다. 신호와 심전도 표시는 넣지 않았다.
+   논문: Jarchi D, Casson AJ. Data 2017, 2(1), 1. https://doi.org/10.3390/data2010001
+   PhysioNet: Goldberger A, et al. Circulation 2000, 101(23), e215-e220.
+
+3. 글꼴 (SIL Open Font License 1.1, 전문은 아래에 있다)
    fonts/Body-*.woff2: IBM Corp.의 한글 글꼴에서 쓰는 글자만 남기고 이름을 바꾼 것
 
 ============================================================

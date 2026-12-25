@@ -42,3 +42,16 @@ def test_logistic_finds_the_sign():
     import trust
     g = np.random.default_rng(0); F = g.normal(size=(2000, 2)); y = (F[:, 0] + .5 * g.normal(size=2000) > 0).astype(float); m = trust.logistic(F, y)
     assert m['w'][1] > 1 and abs(m['w'][2]) < .3 and ((trust.prob(m, F) > .5) == y).mean() > .85
+
+
+def test_viterbi_is_the_best_path():
+    import itertools, v6
+    g = np.random.default_rng(2); bpm = np.arange(40, 90, 10.); p = g.random((6, 5)); b = 7.
+    e = np.log(hr.norm(p) + .01); score = lambda q: sum(e[t, i] for t, i in enumerate(q)) - sum(abs(bpm[i] - bpm[j]) / b for i, j in zip(q, q[1:]))
+    best = max(itertools.product(range(5), repeat=6), key=score); assert v6.viterbi(p, b, bpm).tolist() == bpm[list(best)].tolist()
+
+
+def test_causal_filter_ignores_the_future():
+    import v6
+    g = np.random.default_rng(4); x = g.normal(size=(2000, 3)); y = x.copy(); y[1200:] = 9
+    assert np.array_equal(v6.causal(x, 64)[:1200], v6.causal(y, 64)[:1200]) and v6.causal(x[:, 0], 64).shape == (2000,)
